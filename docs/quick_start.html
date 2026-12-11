@@ -158,24 +158,13 @@
             
   <div class="section" id="installation">
 <h1>Installation<a class="headerlink" href="#installation" title="Permalink to this headline">¶</a></h1>
-<ol>
-<li><p>make sure <code class="docutils literal notranslate"><span class="pre">conda</span></code> works properly</p></li>
-<li><p>clone the latest version (e.g. <code class="docutils literal notranslate"><span class="pre">v0.2</span></code>) by</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>git clone https://github.com/caer200/ocelot_api.git
+<p>With Python 3.9 or later, install from PyPI:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python -m pip install ocelot-api
 </pre></div>
 </div>
-</li>
-<li><p>this yields a folder called <code class="docutils literal notranslate"><span class="pre">ocelot_api</span></code>, create a new venv with</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>conda env create -f venv/environment.yml
-</pre></div>
-</div>
-<p>or</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>conda create --name ocelot venv/spec-file.txt
-</pre></div>
-</div>
-</li>
-<li><p>run <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">setup.py</span> <span class="pre">install</span></code> there</p></li>
-</ol>
+<p>The package is imported as <code class="docutils literal notranslate"><span class="pre">ocelot</span></code>. Install the curator dependencies with
+<code class="docutils literal notranslate"><span class="pre">python -m pip install "ocelot-api[curator]"</span></code>. Some tasks also require
+separately installed external programs, such as Gaussian, MOPAC, DFT-D3, or ZINDO.</p>
 </div>
 <div class="section" id="schema">
 <h1>schema<a class="headerlink" href="#schema" title="Permalink to this headline">¶</a></h1>
@@ -221,7 +210,7 @@ the disorder is treated to “max-entropy”. That is, there will be no correlat
 between disordered sites sit at different asymmetric units
 (even the same asymmetric unit, if they are far away from each other).
 There are a lot of limitations come with this method, primarily from various
-notations used in cif file generation. For more info see <a class="reference external" href="../tests/disorder_test">disorder_test</a></p>
+notations used in cif file generation. For more info see <a class="reference external" href="https://github.com/caer200/ocelot_api/tree/master/tests/disorder_test">disorder_test</a>.</p>
 </div>
 <div class="section" id="bone-config">
 <h1>Bone Config<a class="headerlink" href="#bone-config" title="Permalink to this headline">¶</a></h1>

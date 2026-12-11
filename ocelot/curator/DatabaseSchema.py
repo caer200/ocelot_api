@@ -108,8 +108,8 @@ class DbSchema(MSONable, metaclass=ABCMeta):
             self.results = results
         self.origins = origins
 
-    @abstractmethod
     @property
+    @abstractmethod
     def _id(self) -> str or bytes:
         """hash self.structure, will this be picked up by MSONable.as_dict()?"""
         pass
@@ -154,8 +154,8 @@ class OcelotResult(MSONable, metaclass=ABCMeta):
         self.corehours = corehours
         self.timestamp = timestamp
 
-    @abstractmethod
     @property
+    @abstractmethod
     def check(self):
         pass
 
@@ -163,8 +163,8 @@ class OcelotResult(MSONable, metaclass=ABCMeta):
     def visual(self):
         pass
 
-    @abstractmethod
     @property
+    @abstractmethod
     def descriptors(self):
         pass
 

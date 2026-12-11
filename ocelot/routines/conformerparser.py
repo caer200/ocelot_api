@@ -60,18 +60,9 @@ def valence_electron(element):
     count valence electrons based on electronic configuration
     if a subshell has > 10 electrons, this subshell is ignored
     """
-    configuration = element.data["Electronic structure"]
-    list_split = configuration.split('.')
-
-    valence_electrons = 0
-
-    for i in range(len(list_split)):
-        if 'sup' in list_split[i]:
-            electrons = re.search('<sup>(.*)</sup>', list_split[i])
-            if not int(electrons.group(1)) >= 10:
-                valence_electrons += int(electrons.group(1))
-
-    return valence_electrons
+    configuration = element.electronic_structure
+    electrons = re.findall(r"\d+[spdf](?:<sup>)?(\d+)(?:</sup>)?", configuration)
+    return sum(int(count) for count in electrons if int(count) < 10)
 
 
 def pmgmol_to_rdmol(pmg_mol):

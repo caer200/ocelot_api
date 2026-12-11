@@ -11,8 +11,8 @@ cd ../
 sphinx-apidoc . --full -o ./doc -H "$projectname" -A "$author" -V $version
 cp $whereisit/conf.py ./doc/
 cp $whereisit/index.rst ./doc/
-cp quick_start/*.md ./doc/
-cp quick_start/*.png ./doc/
+cp "$whereisit"/quick_start/*.md ./doc/
+cp "$whereisit"/quick_start/*.png ./doc/
 cd doc
 make html
 rm -rf ../docs
@@ -21,5 +21,4 @@ cd ../
 rm -rf doc
 touch docs/.nojekyll
 cd $whereisit
-
 

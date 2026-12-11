@@ -1,24 +1,15 @@
 
 ## Installation
-0. make sure `conda` works properly
-1. clone the latest version (e.g. `v0.2`) by 
-    ```bash
-    git clone --single-branch --branch v0.2 git@github.com:caer200/ocelot_api.git
-    ```
-   or for the dev version
-   ```bash
-   git clone git@github.com:caer200/ocelot_api.git
-   ```
-   
-2. this yields a folder called `ocelot_api`, create a new venv with
-    ```bash
-    conda env create -f venv/environment.yaml
-    ``` 
-   or
-   ```bash
-   conda create --name ocelot venv/spec-file.txt
-   ```
-3. run `python setup.py install` there
+With Python 3.9 or later, install from PyPI:
+
+```bash
+python -m pip install ocelot-api
+```
+
+The package is imported as `ocelot`. Install the curator dependencies with
+`python -m pip install "ocelot-api[curator]"`. Some tasks also require
+separately installed external programs, such as Gaussian, MOPAC, DFT-D3, or
+ZINDO.
 
 ## schema
 
@@ -56,7 +47,7 @@ Let's say you have a CIF file as `x17059.cif`. It looks like this in `Jmol`.
 
 ![tipgebw][tipgebw_jmol]
 
-[tipgebw_jmol]: ./tipgebw.png
+[tipgebw_jmol]: tipgebw.png
 
 The problem here is the disordered sites at TIPGe groups, 
 if you look into the cif file you will find 2 disorder groups. 
@@ -73,7 +64,7 @@ the disorder is treated to "max-entropy". That is, there will be no correlation
 between disordered sites sit at different asymmetric units
  (even the same asymmetric unit, if they are far away from each other).
  There are a lot of limitations come with this method, primarily from various
-  notations used in cif file generation. For more info see [disorder_test](../tests/disorder_test)
+  notations used in cif file generation. For more info see [disorder_test](https://github.com/caer200/ocelot_api/tree/master/tests/disorder_test).
 
 ##  Bone Config
 
@@ -92,7 +83,7 @@ which would gives you a backbone only configuration
 
 ![tipgebw][tipgebw_bone]
 
-[tipgebw_bone]: ./boneonly.png
+[tipgebw_bone]: boneonly.png
 
 ...and the bone-only configuration `bc` can be used as input for an identifier
 ```python
@@ -148,5 +139,4 @@ for sc in sccs:
 ```
 This would give the fragment conformers of this molecule, you can use `coplane_cutoff`
 to control whether you want to include the phenol rings into the backbone.
-
 
