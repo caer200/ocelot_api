@@ -252,7 +252,7 @@ def curate_cifstring(cifstring):
         raise CuratorError(emsg)
     structural_schemas['configuration'] = major_config.as_dict()
     major_config_cif = 'curated_major_config.cif'
-    major_config.pstructure.to('cif', major_config_cif)
+    major_config.pstructure.to(fmt='cif', filename=major_config_cif)
     outputs.append('{}/{}'.format(os.getcwd(), major_config_cif))
     if not major_config.molconformers_all_legit():
         emsg = 'ERROR: cannot convert all molconformers to rdkit mol'

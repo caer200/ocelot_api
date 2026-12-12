@@ -173,15 +173,16 @@ def rotation_matrix(axis, theta, thetaunit='degree'):
     """
     if thetaunit == 'degree':
         theta = np.deg2rad(theta)
-    if axis == 'x':
-        axis = np.array([1, 0, 0])
-    elif axis == 'y':
-        axis = np.array([0, 1, 0])
-    elif axis == 'z':
-        axis = np.array([0, 0, 1])
+    if isinstance(axis, str):
+        axes = {'x': [1, 0, 0], 'y': [0, 1, 0], 'z': [0, 0, 1]}
+        if axis not in axes:
+            raise ValueError("axis must be 'x', 'y', 'z', or a nonzero 3D vector")
+        axis = np.array(axes[axis])
     else:
-        axis = np.asarray(axis)
-        axis = axis / math.sqrt(np.dot(axis, axis))
+        axis = np.asarray(axis, dtype=float)
+        if axis.shape != (3,) or not np.isfinite(axis).all() or not np.any(axis):
+            raise ValueError("axis must be 'x', 'y', 'z', or a nonzero 3D vector")
+        axis = axis / np.linalg.norm(axis)
     a = math.cos(theta / 2.0)
     b, c, d = -axis * math.sin(theta / 2.0)
     aa, bb, cc, dd = a * a, b * b, c * c, d * d

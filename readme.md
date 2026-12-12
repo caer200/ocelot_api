@@ -24,6 +24,30 @@ containing those changes with `python -m pip install .` (or
 
 Current doc is available [here](https://caer200.github.io/ocelot_api/).
 
+## Development and testing
+
+Install the package and test dependencies from a checkout, then run pytest:
+
+```bash
+python -m pip install -e ".[curator,test]"
+python -m pytest --cov=ocelot --cov-report=term-missing --cov-fail-under=60
+```
+
+The automated suite uses `tests/test_*.py`; older research scripts and their
+data under `tests/` are retained as examples and are not collected by default.
+Tests do not require a MongoDB server or external quantum chemistry programs.
+CI enforces at least 60% line coverage and tests Python 3.9, 3.12 and 3.13
+with the newest compatible dependencies.
+If using Conda, `conda env create -f venv/environment.yml` creates a minimal
+environment; activate it and install the package using pip as above. The
+historical platform-specific pinned Conda environment is no longer used.
+
+Curator `DataAccess` now accepts an SPDX license identifier or expression
+(for example, `"MIT"` or `"MIT OR Apache-2.0"`) instead of an object from
+the discontinued `license` package. Serialized `license` fields must contain
+an SPDX expression or `null`; convert any older human-readable license names
+to SPDX identifiers before loading them.
+
 ## Publishing
 
 Releases are published by `.github/workflows/publish.yml` using PyPI Trusted

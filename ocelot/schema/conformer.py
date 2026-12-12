@@ -654,7 +654,7 @@ class BasicConformer(SiteidOperation):
         return rdmol, smiles, siteid2atomidx, atomidx2siteid
 
     def to(self, fmt, filename):
-        self.pmgmol.to(fmt, filename)
+        self.pmgmol.to(fmt=fmt, filename=filename)
 
     @classmethod
     def from_sites(cls, sites, siteids=False):
@@ -1576,7 +1576,7 @@ class ConformerDimer:
         if center_label:
             sites += [Site('La', self.conformer_ref.geoc)]
             sites += [Site('La', self.conformer_var.geoc)]
-        Molecule.from_sites(sites).to('xyz', fn)
+        Molecule.from_sites(sites).to(fmt='xyz', filename=fn)
 
     def to_xyzstring(self, center_label=False):
         sites = self.conformer_ref.sites + self.conformer_var.sites

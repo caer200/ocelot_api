@@ -3,12 +3,9 @@ import sys
 from collections import OrderedDict
 
 import numpy as np
-import numpy.matlib
 from numba import jit
 from pymatgen.core.structure import Molecule
 from pymatgen.io.gaussian import GaussianInput
-from scipy.linalg import blas
-from scipy.linalg import lapack
 
 '''
 electronic coupling calculator with
@@ -122,7 +119,6 @@ class ElectronicCoupling:
         return out
 
     @staticmethod
-    @jit
     def g09_calculate_coupling(homo_monomer_a, lumo_monomer_a, homo_monomer_b, lumo_monomer_b, nbf_monomer_a,
                                f_d, s_d, cfrag):
         """
@@ -143,14 +139,10 @@ class ElectronicCoupling:
         out = []
         for i in irange:
             for j in jrange:
-                ctmp = cfrag[i, :] * f_d
-                e1 = blas.ddot(cfrag[i, :], ctmp) * 27.2116
-                ctmp = cfrag[j, :] * f_d
-                e2 = blas.ddot(cfrag[j, :], ctmp) * 27.2116
-                ctmp = cfrag[j, :] * f_d
-                j12 = blas.ddot(cfrag[i, :], ctmp) * 27.2116
-                ctmp = cfrag[j, :] * s_d
-                s12 = blas.ddot(cfrag[i, :], ctmp)
+                e1 = (cfrag[i, :] @ f_d @ cfrag[i, :]) * 27.2116
+                e2 = (cfrag[j, :] @ f_d @ cfrag[j, :]) * 27.2116
+                j12 = (cfrag[j, :] @ f_d @ cfrag[i, :]) * 27.2116
+                s12 = cfrag[j, :] @ s_d @ cfrag[i, :]
                 ee1 = 0.5 * ((e1 + e2) - 2.0 * j12 * s12 + (e1 - e2) * np.sqrt(1.0 - s12 * s12)) / (1.0 - s12 * s12)
                 ee2 = 0.5 * ((e1 + e2) - 2.0 * j12 * s12 - (e1 - e2) * np.sqrt(1.0 - s12 * s12)) / (1.0 - s12 * s12)
                 je12 = (j12 - 0.5 * (e1 + e2) * s12) / (1.0 - s12 * s12)
@@ -179,7 +171,7 @@ class ElectronicCoupling:
     @staticmethod
     def g09_get_alpha_orbital_energies(fchk_lines, nbf):
         # Get alpha orbital energies
-        e = np.matlib.zeros(nbf)
+        e = np.zeros((1, nbf))
         line_index = -1
         for line in fchk_lines:
             if "Alpha Orbital Energies" in line:
@@ -201,7 +193,7 @@ class ElectronicCoupling:
     @staticmethod
     def g09_get_mo_coefficients(fchk_lines, nbf):
         # Get alpha MO coefficients
-        c_temp = np.matlib.zeros(nbf * nbf)
+        c_temp = np.zeros((1, nbf * nbf))
         line_index = -1
         for line in fchk_lines:
             if "Alpha MO coefficients" in line:
@@ -224,25 +216,17 @@ class ElectronicCoupling:
         return c
 
     @staticmethod
-    @jit
     def g09_calculate_fock(c, s, nbf, e):
         # Calculate the Fock matrix
-        sc_temp = blas.dgemm(1.0, np.array(c), np.array(s), 1.0)
-        sc = np.asmatrix(sc_temp)
-        sce = np.matlib.zeros((nbf, nbf))
-        for i in range(nbf):
-            sce[i, :] = e[0, i] * sc[i, :]
-        c_lu, ipiv, info = lapack.dgetrf(c)
-        ic_lu, info = lapack.dgetri(c_lu, ipiv)
-        f_temp = blas.dgemm(1.0, np.array(ic_lu), np.array(sce), 1.0)
-        f = np.asmatrix(f_temp)
-        return f
+        sc = np.asarray(c) @ np.asarray(s)
+        sce = np.asarray(e).reshape(nbf, 1) * sc
+        return np.linalg.solve(c, sce)
 
     @staticmethod
     @jit
     def g09_build_cfrag(nbf_d, nbf_mon1, nbf_mon2, c_mon1, c_mon2):
         # Build the block matrix of monomer MO coefficients
-        cfrag = np.matlib.zeros((nbf_d, nbf_d))
+        cfrag = np.zeros((nbf_d, nbf_d))
         for i in range(nbf_mon1):
             for j in range(nbf_mon1):
                 cfrag[j, i] = c_mon1[j, i]
@@ -268,7 +252,7 @@ class ElectronicCoupling:
         matrix_elements = []
         for overlap_value in raw_overlap_elements:
             if 'E' in overlap_value:
-                matrix_elements.append(overlap_value)
+                matrix_elements.append(float(overlap_value))
         overlap = ElectronicCoupling.create_matrix(overlap_matrix, matrix_elements, nbf)
         overlap = ElectronicCoupling.make_symmetric(overlap)
         overlap = np.array(overlap)
@@ -291,6 +275,7 @@ class ElectronicCoupling:
         Gaussian prints every 5 columns, so the mod5 accounts for this
 
         """
+        elements = np.asarray(elements, dtype=float)
         count = 0  # count is our index
         # fill the main block, leaving remainder for triangle fill
         for i in range(0, nbf - nbf % 5, 5):

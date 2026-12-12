@@ -292,14 +292,15 @@ class AsymmUnit:
             self.disordered_groups[disg_label] = units
         # pairing
         self.disordered_portions = []
-        init_disg_label = sorted(list(self.disordered_groups.keys()))[0]
-        for u1 in self.disordered_groups[init_disg_label]:
-            portion = [u1]
-            for k in self.disordered_groups.keys():
-                if k != init_disg_label:
-                    u2 = DisorderUnit.find_counterpart(u1, self.disordered_groups[k])
-                    portion.append(u2)
-            self.disordered_portions.append(portion)
+        if self.disordered_groups:
+            init_disg_label = sorted(self.disordered_groups)[0]
+            for u1 in self.disordered_groups[init_disg_label]:
+                portion = [u1]
+                for k in self.disordered_groups:
+                    if k != init_disg_label:
+                        u2 = DisorderUnit.find_counterpart(u1, self.disordered_groups[k])
+                        portion.append(u2)
+                self.disordered_portions.append(portion)
 
     def infodict(self, is_sidechain=None):
         au_labels = self.labels
@@ -466,7 +467,7 @@ class DisParser:  # chaos parser sounds cooler?
         self.eis = [al.ei for al in self.labels]
         self.tags = [al.tag for al in self.labels]
         self.latparams = [self.cifdata[k] for k in latt_labels]
-        self.lattice = Lattice.from_parameters(*[braket2float(p) for p in self.latparams], True)
+        self.lattice = Lattice.from_parameters(*[braket2float(p) for p in self.latparams], vesta=True)
 
         if '_atom_site_disorder_group' in self.cifdata.keys():
             self.was_fitted = True
@@ -789,7 +790,7 @@ class DisParser:  # chaos parser sounds cooler?
         psites, symmops = apply_symmop(asym_psites, raw_symmops)  # assign field: iasym
         pstructure = Structure.from_sites(psites, to_unit_cell=True)
         if write_files:
-            pstructure.to('cif', 'dp_wrapcell.cif')
+            pstructure.to(fmt='cif', filename='dp_wrapcell.cif')
 
         # assign siteids here if unit cell
         if np.prod(scaling_mat) == 1.0 and assign_siteids:
@@ -801,12 +802,12 @@ class DisParser:  # chaos parser sounds cooler?
         mols, unwrap_str, unwrap_pblock_list = PBCparser.unwrap_and_squeeze(pstructure)  # assign field: imol
 
         if write_files:
-            unwrap_str.to('cif', 'dp_unwrapunit.cif')
+            unwrap_str.to(fmt='cif', filename='dp_unwrapunit.cif')
 
         sc, n_unitcell = ConfigConstructor.build_supercell_full_disorder(unwrap_str, scaling_mat)  # assign field: icell
 
         if write_files:
-            sc.to('cif', 'dp_supercell.cif')
+            sc.to(fmt='cif', filename='dp_supercell.cif')
 
         if np.prod(scaling_mat) != 1.0 and assign_siteids:
             warnings.warn(
@@ -835,8 +836,8 @@ class DisParser:  # chaos parser sounds cooler?
             confs = [[c, get_average_occu(c)] for c in conf_structures]
             if write_files:
                 for conf in conf_structures:
-                    conf.to('cif',
-                            'vconf_{}.cif'.format(iconf))  # pymatgen somehow does not write disg field in the cif
+                    conf.to(fmt='cif',
+                            filename='vconf_{}.cif'.format(iconf))  # pymatgen somehow does not write disg field in the cif
                     iconf += 1
             if len(set(c.composition for c in conf_structures)) > 1:
                 warnings.warn('different compositions in confs! better use vconf_0!')
@@ -874,7 +875,7 @@ class DisParser:  # chaos parser sounds cooler?
             confs.append([conf, conf_occu])
             conf_structures.append(conf)
             if write_files:
-                conf.to('cif', 'conf_{}.cif'.format(iconf))  # pymatgen somehow does not write disg field in the cif
+                conf.to(fmt='cif', filename='conf_{}.cif'.format(iconf))  # pymatgen somehow does not write disg field in the cif
             iconf += 1
         if len(set(c.composition for c in conf_structures)) > 1:
             warnings.warn('different compositions in confs! better use vconf_0!')

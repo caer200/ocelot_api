@@ -3,7 +3,6 @@ from rdkit import DataStructs
 from rdkit.Chem import AllChem
 from rdkit.Chem import Descriptors
 from rdkit.Chem import Descriptors3D as D3d
-from rdkit.Chem.Fingerprints import FingerprintMols
 from rdkit.Chem.rdMolInterchange import JSONToMols
 from rdkit.Chem.rdMolInterchange import MolToJSON
 
@@ -135,7 +134,8 @@ class RdFunc:
 
     @staticmethod
     def fingerprint(mol):
-        return FingerprintMols.FingerprintMol(mol)
+        return Chem.RDKFingerprint(mol, minPath=1, maxPath=7, fpSize=2048,
+                                   nBitsPerHash=2, useHs=False, tgtDensity=0.3, minSize=64)
 
     @staticmethod
     def fp_similarity(m1, m2, metric='Tanimoto'):
@@ -151,7 +151,7 @@ class RdFunc:
         :param str metric: "Tanimoto", "Dice", "Cosine", "Sokal", "Russel", "RogotGoldberg", "AllBit", "Kulczynski", "McConnaughey", "Asymmetric", "BraunBlanquet",
         :return:
         """
-        fps = [FingerprintMols.FingerprintMol(m1), FingerprintMols.FingerprintMol(m2)]
+        fps = [RdFunc.fingerprint(m1), RdFunc.fingerprint(m2)]
         for func in DataStructs.similarityFunctions:
             if func[0] == metric:
                 metric_function = func[1]

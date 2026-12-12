@@ -61,7 +61,7 @@ class ReadCif:
                     config_missingh = True
                     break
             if config_missingh:
-                conf.pstructure.to('cif', '{}_mhconf_{}.cif'.format(self.identifier, i))
+                conf.pstructure.to(fmt='cif', filename='{}_mhconf_{}.cif'.format(self.identifier, i))
                 warnings.warn('missing hydrogens in {}_mhconf_{}.cif'.format(self.identifier, i))
             configs.append(conf)
             missh.append(config_missingh)
@@ -146,7 +146,8 @@ class ReadCif:
         for imol in range(len(c.molconformers)):
             mc = c.molconformers[imol]
             try:
-                disordered_siteid = [s for s in mc if abs(s.properties['occu'] - 1) > 1e-3]
+                disordered_siteid = [s.properties['siteid'] for s in mc
+                                     if abs(s.properties['occu'] - 1) > 1e-3]
             except KeyError:
                 warnings.warn('not all sites have occu field, cannot decide disorder location!')
                 disorderinfo[imol] = 'not sure'

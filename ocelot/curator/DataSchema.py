@@ -2,8 +2,8 @@ import datetime
 import json
 from collections import OrderedDict
 
-import license
 import pymongo
+from license_expression import get_spdx_licensing
 from monty.json import MSONable
 from monty.json import MontyDecoder
 from monty.json import MontyEncoder
@@ -36,10 +36,10 @@ class DataProvider(MSONable):
 
 
 class DataAccess(MSONable):  # provider + date + lic
-    def __init__(self, sharedby: DataProvider, accessdate: datetime.date, license: license.base.License or None):
+    def __init__(self, sharedby: DataProvider, accessdate: datetime.date, license: str = None):
         self.sharedby = sharedby
         self.accessdate = accessdate
-        self.license = license
+        self.license = str(get_spdx_licensing().parse(license, validate=True)) if license is not None else None
 
     def __repr__(self):
         dp = self.sharedby.__repr__()
@@ -50,10 +50,7 @@ class DataAccess(MSONable):  # provider + date + lic
         d = OrderedDict()
         d['sharedby'] = self.sharedby.as_dict()
         d['accessdate'] = self.accessdate.isoformat()
-        try:
-            d['license'] = self.license.name
-        except AttributeError:
-            d['license'] = None
+        d['license'] = self.license
         return d
 
     @classmethod
@@ -61,7 +58,7 @@ class DataAccess(MSONable):  # provider + date + lic
         return cls(
             DataProvider.from_dict(d['sharedby']),
             datetime.date.fromisoformat(d['accessdate']),
-            license.find(d['license'])
+            d['license']
         )
 
 
@@ -89,7 +86,7 @@ class DataEntry(MSONable):
         """
         if collection_name is None:
             collection_name = self.__class__.__name__
-        database = pymongo.mongo_client.MongoClient(host=mongo_uri)[database_name]
+        database = pymongo.MongoClient(host=mongo_uri)[database_name]
 
         collection = database[collection_name]
         existed = collection.find_one({'_id': self._id})
@@ -134,16 +131,16 @@ class DataEntry(MSONable):
             collection_name = cls.__name__
         if isinstance(mongo_query, str):
             mongo_query = {'_id': mongo_query}
-        database = pymongo.mongo_client.MongoClient(host=mongo_uri)[database_name]
+        database = pymongo.MongoClient(host=mongo_uri)[database_name]
 
         collection = database[collection_name]
-        cursor = collection.find(mongo_query)
-        if cursor.count() > 1:
+        results = list(collection.find(mongo_query).limit(2))
+        if len(results) > 1:
             raise DataSchemaError('return multiple results w. query: {}'.format(mongo_query))
-        elif cursor.count() == 0:
+        elif not results:
             raise DataSchemaError('return no results w. query: {}'.format(mongo_query))
         else:
-            existed = cursor[0]
+            existed = results[0]
         return cls.from_dict(existed)
 
 
@@ -156,7 +153,7 @@ class CuratedData(DataEntry):
         """
         if collection_name is None:
             collection_name = self.__class__.__name__
-        database = pymongo.mongo_client.MongoClient(host=mongo_uri)[database_name]
+        database = pymongo.MongoClient(host=mongo_uri)[database_name]
 
         if rawdatacheck:
             rawcoll = database[rawdatacollection]

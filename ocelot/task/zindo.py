@@ -6,6 +6,7 @@ import warnings
 import numpy as np
 from pymatgen.core.structure import Element, Molecule, Site
 
+from ocelot.routines.conformerparser import valence_electron
 from ocelot.routines.fileop import movefile
 
 # http://www.esi.umontreal.ca/accelrys/life/insight2000.1/zindo/3_Implementation.html
@@ -33,25 +34,6 @@ def conver2zindo(pmgmol):
         else:
             newsites.append(Site(s.species_string, s.coords))
     return Molecule.from_sites(newsites)
-
-
-def valence_electron(element):
-    """
-    count valence electrons based on electronic configuration
-    if a subshell has > 10 electrons, this subshell is ignored
-    """
-    configuration = element.data["Electronic structure"]
-    list_split = configuration.split('.')
-
-    valence_electrons = 0
-
-    for i in range(len(list_split)):
-        if 'sup' in list_split[i]:
-            electrons = re.search('<sup>(.*)</sup>', list_split[i])
-            if not int(electrons.group(1)) >= 10:
-                valence_electrons += int(electrons.group(1))
-
-    return valence_electrons
 
 
 ZINDO_INP_TEMPLATE = """

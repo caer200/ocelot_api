@@ -149,6 +149,9 @@ class ACParser:
                 possible_valence = [x-nradicals for x in atomic_valence[atomicNum] if x >= valence]
             else:
                 possible_valence = [x for x in atomic_valence[atomicNum] if x >= valence]
+            # Prefer neutral valences before alternatives that introduce radicals or charges.
+            possible_valence.sort(key=lambda v: (
+                abs(self.get_atomic_charge(atomicNum, atomic_valence_electrons[atomicNum], v)), v))
             valences_list_of_lists.append(possible_valence)
             iatom += 1
         # from pprint import pprint

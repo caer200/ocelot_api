@@ -1,10 +1,10 @@
 from collections import OrderedDict
 from copy import deepcopy
 
+import numpy as np
 from pymatgen.core.structure import Lattice
 from pymatgen.core.structure import Site
 from scipy.spatial.distance import cdist
-from scipy.spatial.distance import np
 from shapely.geometry import Polygon
 
 from ocelot.routines.disparser import DisParser
@@ -52,7 +52,7 @@ class ModelBone:
         sites = []
         for pt in self:
             sites.append(Site('C', pt))
-        Molecule.from_sites(sites).to('xyz', fn)
+        Molecule.from_sites(sites).to(fmt='xyz', filename=fn)
 
 
 class ModelBoneDimer:
@@ -93,7 +93,7 @@ class ModelBoneDimer:
             sites.append(Site('C', pt))
         for pt in self.var.pts:
             sites.append(Site('C', pt))
-        Molecule.from_sites(sites).to('xyz', fn)
+        Molecule.from_sites(sites).to(fmt='xyz', filename=fn)
 
     @property
     def is_identical(self):
@@ -377,4 +377,3 @@ def pkid_ciffile(ciffile):
     ts3 = time.time()
     print('idheuristic', ts3-ts2)
     return pdata
-

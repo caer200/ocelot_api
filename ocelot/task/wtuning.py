@@ -316,9 +316,12 @@ class WtuningJob:
 
             self.c_e, self.c_homo, self.c_lumo = self.omega_extract(self.c_out_fn)
             self.a_e, self.a_homo, self.a_lumo = self.omega_extract(self.a_out_fn)
-        self.log_add({'c_e':self.c_e,'c_homo':self.c_homo,'c_lumo':self.c_lumo,
-                      'n_e':self.n_e,'n_homo':self.n_homo,'n_lumo':self.n_lumo,
-                      })
+        results = {'n_e': self.n_e, 'n_homo': self.n_homo, 'n_lumo': self.n_lumo}
+        if self.scheme != 'Jl':
+            results.update({'c_e': self.c_e, 'c_homo': self.c_homo, 'c_lumo': self.c_lumo})
+        if self.scheme != 'Jh':
+            results.update({'a_e': self.a_e, 'a_homo': self.a_homo, 'a_lumo': self.a_lumo})
+        self.log_add(results)
         self.cycle += 1
 
     def omega_FindC(self):
@@ -398,4 +401,3 @@ class WtuningJob:
             for key in s:
                 string = str(key)+': {}\n'.format(s[key])
                 fn.write(string)
-

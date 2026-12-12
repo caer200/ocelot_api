@@ -223,7 +223,7 @@ class Hop:
             symlabentry = [data[lab][0], data[lab][1], dimer_array[j, i, lenk - k - 1].to_xyzstring()]
             symdata[symlab] = symlabentry
         with open('{}/symdata2.json'.format(workdir), 'w') as f:
-            json.dump(data, f)
+            json.dump(symdata, f)
         return symdata
 
     @staticmethod

@@ -94,7 +94,7 @@ def get_pmg_dict(cifstring: str):
     :param cifstring:
     :return:
     """
-    cifdata = CifFile.from_string(cifstring).data
+    cifdata = CifFile.from_str(cifstring).data
     idnetifiers = list(cifdata.keys())
     if len(idnetifiers) > 1:
         warnings.warn('W: find more than 1 structures in this cif file!')
@@ -202,6 +202,13 @@ def braket2float(s):
         raise TypeError('cannot parse {} into float'.format(s))
 
 
+def _symmop_from_xyz(s):
+    parser = getattr(SymmOp, "from_xyz_str", None)
+    if parser is None:
+        parser = SymmOp.from_xyz_string
+    return parser(s)
+
+
 def get_symmop(data):
     symops = []
     for symmetry_label in ["_symmetry_equiv_pos_as_xyz",
@@ -215,7 +222,7 @@ def get_symmop(data):
                 warnings.warn(msg)
                 xyz = [xyz]
             try:
-                symops = [SymmOp.from_xyz_string(s)
+                symops = [_symmop_from_xyz(s)
                           for s in xyz]
                 break
             except ValueError:
@@ -255,7 +262,7 @@ def get_symmop(data):
                         if sg == re.sub(r"\s+", "",
                                         d["hermann_mauguin"]):
                             xyz = d["symops"]
-                            symops = [SymmOp.from_xyz_string(s)
+                            symops = [_symmop_from_xyz(s)
                                       for s in xyz]
                             msg = "No _symmetry_equiv_pos_as_xyz type key found. " \
                                   "Spacegroup from %s used." % symmetry_label
@@ -284,7 +291,7 @@ def get_symmop(data):
         msg = "No _symmetry_equiv_pos_as_xyz type key found. " \
               "Defaulting to P1."
         warnings.warn(msg)
-        symops = [SymmOp.from_xyz_string(s) for s in ['x', 'y', 'z']]
+        symops = [_symmop_from_xyz('x,y,z')]
 
     return symops
 
